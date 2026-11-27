@@ -1,0 +1,111 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * uid : varchar(128) <<PK>>
+  --
+  * name : varchar(100)
+  * email : varchar(150) <<UK>>
+  created_at : timestamp
+}
+
+entity "business_profiles" as business_profiles {
+  * business_id : varchar(128) <<PK>>
+  --
+  * uid : varchar(128) <<FK>>
+  * business_name : varchar(150)
+  rubro : varchar(100)
+  meta_mensual_clp : bigint
+}
+
+entity "subscriptions" as subscriptions {
+  * subscription_id : varchar(128) <<PK>>
+  --
+  * business_id : varchar(128) <<FK>>
+  * plan : varchar(20)
+  * estado : varchar(20)
+  consultas_ia_usadas : int
+  diagnosticos_usados : int
+  fecha_reinicio : varchar(20)
+}
+
+entity "products" as products {
+  * product_id : varchar(128) <<PK>>
+  --
+  * uid : varchar(128) <<FK>>
+  * name : varchar(150)
+  unit_cost : bigint
+  active : boolean
+}
+
+entity "services" as services {
+  * service_id : varchar(128) <<PK>>
+  --
+  * uid : varchar(128) <<FK>>
+  * name : varchar(150)
+  price : bigint
+  active : boolean
+}
+
+entity "sales" as sales {
+  * sale_id : varchar(128) <<PK>>
+  --
+  * uid : varchar(128) <<FK>>
+  product_id : varchar(128) <<FK>>
+  * sale_date : date
+  * product_name : varchar(150)
+  * quantity : int
+  discount : bigint
+  * total : bigint
+  * payment_method : varchar(30)
+}
+
+entity "expenses" as expenses {
+  * expense_id : varchar(128) <<PK>>
+  --
+  * uid : varchar(128) <<FK>>
+  * expense_date : date
+  * description : varchar(255)
+  * category : varchar(100)
+  * amount : bigint
+  * type : varchar(20)
+}
+
+entity "ai_history" as ai_history {
+  * report_id : varchar(128) <<PK>>
+  --
+  * uid : varchar(128) <<FK>>
+  * timestamp : bigint
+  * fecha_hora : varchar(20)
+  * periodo : varchar(50)
+  * resumen : text
+  ventas_total : varchar(50)
+  gastos_total : varchar(50)
+  balance : varchar(50)
+  requiere_atencion : boolean
+}
+
+entity "ai_recommendations" as ai_recommendations {
+  * recommendation_id : varchar(128) <<PK>>
+  --
+  * report_id : varchar(128) <<FK>>
+  * number : int
+  * title : varchar(150)
+  * description : text
+  * suggested_action : text
+  priority : varchar(20)
+  is_applied : boolean
+  is_dismissed : boolean
+}
+
+users ||--|| business_profiles : tiene
+business_profiles ||--|| subscriptions : posee
+users ||--o{ products : registra
+users ||--o{ services : registra
+users ||--o{ sales : realiza
+products ||--o{ sales : "se vende en"
+users ||--o{ expenses : registra
+users ||--o{ ai_history : genera
+ai_history ||--o{ ai_recommendations : contiene
+@enduml
